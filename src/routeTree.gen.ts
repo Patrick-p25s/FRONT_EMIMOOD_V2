@@ -29,6 +29,7 @@ import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAcademicYearsRouteImport } from './routes/admin.academic-years'
 import { Route as AdminClassesRouteImport } from './routes/admin.classes'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSubjectsRouteImport } from './routes/admin.subjects'
 import { Route as AdminUniversitiesRouteImport } from './routes/admin.universities'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
@@ -36,8 +37,11 @@ import { Route as EnseignantIndexRouteImport } from './routes/enseignant.index'
 import { Route as EnseignantAnnoncesRouteImport } from './routes/enseignant.annonces'
 import { Route as EnseignantEvaluationsRouteImport } from './routes/enseignant.evaluations'
 import { Route as EnseignantMatieresRouteImport } from './routes/enseignant.matieres'
+import { Route as EnseignantMessagesRouteImport } from './routes/enseignant.messages'
+import { Route as EnseignantSignalementsRouteImport } from './routes/enseignant.signalements'
 import { Route as AdminUniversitiesIndexRouteImport } from './routes/admin.universities.index'
 import { Route as AdminUniversitiesUniversityIdRouteImport } from './routes/admin.universities.$universityId'
+import { Route as EnseignantCopiesAttemptIdRouteImport } from './routes/enseignant.copies.$attemptId'
 import { Route as EnseignantCoursCourseIdRouteImport } from './routes/enseignant.cours.$courseId'
 import { Route as EnseignantEvaluationsIndexRouteImport } from './routes/enseignant.evaluations.index'
 import { Route as EnseignantEvaluationsAssessmentIdRouteImport } from './routes/enseignant.evaluations.$assessmentId'
@@ -144,6 +148,11 @@ const AdminClassesRoute = AdminClassesRouteImport.update({
   path: '/classes',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSubjectsRoute = AdminSubjectsRouteImport.update({
   id: '/subjects',
   path: '/subjects',
@@ -179,6 +188,16 @@ const EnseignantMatieresRoute = EnseignantMatieresRouteImport.update({
   path: '/matieres',
   getParentRoute: () => EnseignantRoute,
 } as any)
+const EnseignantMessagesRoute = EnseignantMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => EnseignantRoute,
+} as any)
+const EnseignantSignalementsRoute = EnseignantSignalementsRouteImport.update({
+  id: '/signalements',
+  path: '/signalements',
+  getParentRoute: () => EnseignantRoute,
+} as any)
 const AdminUniversitiesIndexRoute = AdminUniversitiesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -189,6 +208,12 @@ const AdminUniversitiesUniversityIdRoute =
     id: '/$universityId',
     path: '/$universityId',
     getParentRoute: () => AdminUniversitiesRoute,
+  } as any)
+const EnseignantCopiesAttemptIdRoute =
+  EnseignantCopiesAttemptIdRouteImport.update({
+    id: '/copies/$attemptId',
+    path: '/copies/$attemptId',
+    getParentRoute: () => EnseignantRoute,
   } as any)
 const EnseignantCoursCourseIdRoute = EnseignantCoursCourseIdRouteImport.update({
   id: '/cours/$courseId',
@@ -239,15 +264,19 @@ export interface FileRoutesByFullPath {
   '/videos': typeof VideosRoute
   '/admin/academic-years': typeof AdminAcademicYearsRoute
   '/admin/classes': typeof AdminClassesRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/subjects': typeof AdminSubjectsRoute
   '/admin/universities': typeof AdminUniversitiesRouteWithChildren
   '/admin/users': typeof AdminUsersRoute
   '/enseignant/annonces': typeof EnseignantAnnoncesRoute
   '/enseignant/evaluations': typeof EnseignantEvaluationsRouteWithChildren
   '/enseignant/matieres': typeof EnseignantMatieresRouteWithChildren
+  '/enseignant/messages': typeof EnseignantMessagesRoute
+  '/enseignant/signalements': typeof EnseignantSignalementsRoute
   '/admin/': typeof AdminIndexRoute
   '/enseignant/': typeof EnseignantIndexRoute
   '/admin/universities/$universityId': typeof AdminUniversitiesUniversityIdRoute
+  '/enseignant/copies/$attemptId': typeof EnseignantCopiesAttemptIdRoute
   '/enseignant/cours/$courseId': typeof EnseignantCoursCourseIdRoute
   '/enseignant/evaluations/$assessmentId': typeof EnseignantEvaluationsAssessmentIdRoute
   '/enseignant/matieres/$classSubjectId': typeof EnseignantMatieresClassSubjectIdRoute
@@ -273,12 +302,16 @@ export interface FileRoutesByTo {
   '/videos': typeof VideosRoute
   '/admin/academic-years': typeof AdminAcademicYearsRoute
   '/admin/classes': typeof AdminClassesRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/subjects': typeof AdminSubjectsRoute
   '/admin/users': typeof AdminUsersRoute
   '/enseignant/annonces': typeof EnseignantAnnoncesRoute
+  '/enseignant/messages': typeof EnseignantMessagesRoute
+  '/enseignant/signalements': typeof EnseignantSignalementsRoute
   '/admin': typeof AdminIndexRoute
   '/enseignant': typeof EnseignantIndexRoute
   '/admin/universities/$universityId': typeof AdminUniversitiesUniversityIdRoute
+  '/enseignant/copies/$attemptId': typeof EnseignantCopiesAttemptIdRoute
   '/enseignant/cours/$courseId': typeof EnseignantCoursCourseIdRoute
   '/enseignant/evaluations/$assessmentId': typeof EnseignantEvaluationsAssessmentIdRoute
   '/enseignant/matieres/$classSubjectId': typeof EnseignantMatieresClassSubjectIdRoute
@@ -307,15 +340,19 @@ export interface FileRoutesById {
   '/videos': typeof VideosRoute
   '/admin/academic-years': typeof AdminAcademicYearsRoute
   '/admin/classes': typeof AdminClassesRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/subjects': typeof AdminSubjectsRoute
   '/admin/universities': typeof AdminUniversitiesRouteWithChildren
   '/admin/users': typeof AdminUsersRoute
   '/enseignant/annonces': typeof EnseignantAnnoncesRoute
   '/enseignant/evaluations': typeof EnseignantEvaluationsRouteWithChildren
   '/enseignant/matieres': typeof EnseignantMatieresRouteWithChildren
+  '/enseignant/messages': typeof EnseignantMessagesRoute
+  '/enseignant/signalements': typeof EnseignantSignalementsRoute
   '/admin/': typeof AdminIndexRoute
   '/enseignant/': typeof EnseignantIndexRoute
   '/admin/universities/$universityId': typeof AdminUniversitiesUniversityIdRoute
+  '/enseignant/copies/$attemptId': typeof EnseignantCopiesAttemptIdRoute
   '/enseignant/cours/$courseId': typeof EnseignantCoursCourseIdRoute
   '/enseignant/evaluations/$assessmentId': typeof EnseignantEvaluationsAssessmentIdRoute
   '/enseignant/matieres/$classSubjectId': typeof EnseignantMatieresClassSubjectIdRoute
@@ -345,15 +382,19 @@ export interface FileRouteTypes {
     | '/videos'
     | '/admin/academic-years'
     | '/admin/classes'
+    | '/admin/reports'
     | '/admin/subjects'
     | '/admin/universities'
     | '/admin/users'
     | '/enseignant/annonces'
     | '/enseignant/evaluations'
     | '/enseignant/matieres'
+    | '/enseignant/messages'
+    | '/enseignant/signalements'
     | '/admin/'
     | '/enseignant/'
     | '/admin/universities/$universityId'
+    | '/enseignant/copies/$attemptId'
     | '/enseignant/cours/$courseId'
     | '/enseignant/evaluations/$assessmentId'
     | '/enseignant/matieres/$classSubjectId'
@@ -379,12 +420,16 @@ export interface FileRouteTypes {
     | '/videos'
     | '/admin/academic-years'
     | '/admin/classes'
+    | '/admin/reports'
     | '/admin/subjects'
     | '/admin/users'
     | '/enseignant/annonces'
+    | '/enseignant/messages'
+    | '/enseignant/signalements'
     | '/admin'
     | '/enseignant'
     | '/admin/universities/$universityId'
+    | '/enseignant/copies/$attemptId'
     | '/enseignant/cours/$courseId'
     | '/enseignant/evaluations/$assessmentId'
     | '/enseignant/matieres/$classSubjectId'
@@ -412,15 +457,19 @@ export interface FileRouteTypes {
     | '/videos'
     | '/admin/academic-years'
     | '/admin/classes'
+    | '/admin/reports'
     | '/admin/subjects'
     | '/admin/universities'
     | '/admin/users'
     | '/enseignant/annonces'
     | '/enseignant/evaluations'
     | '/enseignant/matieres'
+    | '/enseignant/messages'
+    | '/enseignant/signalements'
     | '/admin/'
     | '/enseignant/'
     | '/admin/universities/$universityId'
+    | '/enseignant/copies/$attemptId'
     | '/enseignant/cours/$courseId'
     | '/enseignant/evaluations/$assessmentId'
     | '/enseignant/matieres/$classSubjectId'
@@ -591,6 +640,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminClassesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/subjects': {
       id: '/admin/subjects'
       path: '/subjects'
@@ -640,6 +696,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnseignantMatieresRouteImport
       parentRoute: typeof EnseignantRoute
     }
+    '/enseignant/messages': {
+      id: '/enseignant/messages'
+      path: '/messages'
+      fullPath: '/enseignant/messages'
+      preLoaderRoute: typeof EnseignantMessagesRouteImport
+      parentRoute: typeof EnseignantRoute
+    }
+    '/enseignant/signalements': {
+      id: '/enseignant/signalements'
+      path: '/signalements'
+      fullPath: '/enseignant/signalements'
+      preLoaderRoute: typeof EnseignantSignalementsRouteImport
+      parentRoute: typeof EnseignantRoute
+    }
     '/admin/universities/': {
       id: '/admin/universities/'
       path: '/'
@@ -653,6 +723,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/universities/$universityId'
       preLoaderRoute: typeof AdminUniversitiesUniversityIdRouteImport
       parentRoute: typeof AdminUniversitiesRoute
+    }
+    '/enseignant/copies/$attemptId': {
+      id: '/enseignant/copies/$attemptId'
+      path: '/copies/$attemptId'
+      fullPath: '/enseignant/copies/$attemptId'
+      preLoaderRoute: typeof EnseignantCopiesAttemptIdRouteImport
+      parentRoute: typeof EnseignantRoute
     }
     '/enseignant/cours/$courseId': {
       id: '/enseignant/cours/$courseId'
@@ -708,6 +785,7 @@ const AdminUniversitiesRouteWithChildren =
 interface AdminRouteChildren {
   AdminAcademicYearsRoute: typeof AdminAcademicYearsRoute
   AdminClassesRoute: typeof AdminClassesRoute
+  AdminReportsRoute: typeof AdminReportsRoute
   AdminSubjectsRoute: typeof AdminSubjectsRoute
   AdminUniversitiesRoute: typeof AdminUniversitiesRouteWithChildren
   AdminUsersRoute: typeof AdminUsersRoute
@@ -717,6 +795,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAcademicYearsRoute: AdminAcademicYearsRoute,
   AdminClassesRoute: AdminClassesRoute,
+  AdminReportsRoute: AdminReportsRoute,
   AdminSubjectsRoute: AdminSubjectsRoute,
   AdminUniversitiesRoute: AdminUniversitiesRouteWithChildren,
   AdminUsersRoute: AdminUsersRoute,
@@ -758,7 +837,10 @@ interface EnseignantRouteChildren {
   EnseignantAnnoncesRoute: typeof EnseignantAnnoncesRoute
   EnseignantEvaluationsRoute: typeof EnseignantEvaluationsRouteWithChildren
   EnseignantMatieresRoute: typeof EnseignantMatieresRouteWithChildren
+  EnseignantMessagesRoute: typeof EnseignantMessagesRoute
+  EnseignantSignalementsRoute: typeof EnseignantSignalementsRoute
   EnseignantIndexRoute: typeof EnseignantIndexRoute
+  EnseignantCopiesAttemptIdRoute: typeof EnseignantCopiesAttemptIdRoute
   EnseignantCoursCourseIdRoute: typeof EnseignantCoursCourseIdRoute
 }
 
@@ -766,7 +848,10 @@ const EnseignantRouteChildren: EnseignantRouteChildren = {
   EnseignantAnnoncesRoute: EnseignantAnnoncesRoute,
   EnseignantEvaluationsRoute: EnseignantEvaluationsRouteWithChildren,
   EnseignantMatieresRoute: EnseignantMatieresRouteWithChildren,
+  EnseignantMessagesRoute: EnseignantMessagesRoute,
+  EnseignantSignalementsRoute: EnseignantSignalementsRoute,
   EnseignantIndexRoute: EnseignantIndexRoute,
+  EnseignantCopiesAttemptIdRoute: EnseignantCopiesAttemptIdRoute,
   EnseignantCoursCourseIdRoute: EnseignantCoursCourseIdRoute,
 }
 

@@ -20,6 +20,13 @@ export const publicationSchema = z
     event_location: z.string().trim().max(200, "200 caractères maximum"),
   })
   .superRefine((values, ctx) => {
+    if (values.publication_type === "resource" && values.title.length < 2) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["title"],
+        message: "Le titre est obligatoire pour une ressource (2 caractères minimum)",
+      });
+    }
     if (values.visibility === "class" && values.classe_id === "") {
       ctx.addIssue({ code: "custom", path: ["classe_id"], message: "Choisissez une classe" });
     }

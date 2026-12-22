@@ -9,6 +9,8 @@ import type {
   PublicationStatus,
   PublicationType,
   PublicationVisibility,
+  SaveResult,
+  SignalResult,
 } from "./types";
 
 export type FeedFilters = {
@@ -61,13 +63,29 @@ export const publicationsApi = {
 
   unlike: (id: string) => api<LikeResult>(`/publications/${id}/like`, { method: "DELETE" }),
 
+  save: (id: string) => api<SaveResult>(`/publications/${id}/save`, { method: "PUT" }),
+
+  unsave: (id: string) => api<SaveResult>(`/publications/${id}/save`, { method: "DELETE" }),
+
+  signal: (id: string) => api<SignalResult>(`/publications/${id}/signal`, { method: "PUT" }),
+
+  unsignal: (id: string) => api<SignalResult>(`/publications/${id}/signal`, { method: "DELETE" }),
+
   comments: (id: string) =>
     api<Page<PublicationComment>>(`/publications/${id}/comments`, {
       query: { page: "1", page_size: "100" },
     }),
 
-  addComment: (id: string, content: string) =>
-    post<PublicationComment>(`/publications/${id}/comments`, { content }),
+  addComment: (id: string, content: string, parent_id?: string | null) =>
+    post<PublicationComment>(`/publications/${id}/comments`, {
+      content,
+      ...(parent_id ? { parent_id } : {}),
+    }),
+
+  updateComment: (commentId: string, content: string) =>
+    patch<PublicationComment>(`/comments/${commentId}`, { content }),
+
+  deleteComment: (commentId: string) => del(`/comments/${commentId}`),
 
   createWithFile: (input: {
     file: File;

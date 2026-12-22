@@ -16,11 +16,16 @@ import { InvitationDialog } from "./InvitationDialog";
 
 type TeacherRow = {
   id: string;
+  first_name?: string | null;
+  last_name?: string | null;
   name?: string | null;
   email?: string | null;
   statut: Statut;
   created_at: string;
 };
+
+const formatTeacherName = (teacher: TeacherRow) =>
+  `${teacher.first_name ?? ""} ${teacher.last_name ?? ""}`.trim() || teacher.name || "—";
 
 export function TeachersTab({ universityId }: { universityId: string }) {
   const [search, setSearch] = useAdminSearch();
@@ -50,7 +55,7 @@ export function TeachersTab({ universityId }: { universityId: string }) {
       header: "Enseignant",
       cell: (teacher) => (
         <div className="min-w-0">
-          <p className="truncate font-medium">{teacher.name ?? "—"}</p>
+          <p className="truncate font-medium">{formatTeacherName(teacher)}</p>
           <p className="truncate text-xs text-muted-foreground">{teacher.email ?? ""}</p>
         </div>
       ),

@@ -58,7 +58,7 @@ export function useCounts(specs: CountSpec[], universityId?: string) {
       };
       return {
         queryKey: adminKeys.list(spec.resource, { count: true, ...params }),
-        queryFn: () => fetchTotal(spec.path, params),
+        queryFn: () => fetchTotal(spec.path, params, spec.paging ?? "page"),
       };
     }),
   });
@@ -69,7 +69,7 @@ export function useUniversityUserCounts(universityIds: string[]) {
   return useQueries({
     queries: universityIds.map((id) => ({
       queryKey: adminKeys.list("users", { count: true, university_id: id }),
-      queryFn: () => fetchTotal("/users/", { university_id: id }),
+      queryFn: () => fetchTotal("/users/", { university_id: id }, "skip"),
     })),
   });
 }

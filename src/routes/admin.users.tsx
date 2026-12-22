@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/features/admin/components/ComingSoon";
+import { AdminUsersPage } from "@/features/admin/pages/users/AdminUsersPage";
 
 export const Route = createFileRoute("/admin/users")({
-  component: () => <ComingSoon title="Utilisateurs" />,
+  component: AdminUsersPage,
 });

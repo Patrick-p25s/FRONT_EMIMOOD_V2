@@ -20,10 +20,16 @@ const SEMESTERS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 type TeacherOption = {
   id: string;
+  first_name?: string | null | undefined;
+  last_name?: string | null | undefined;
   name?: string | null | undefined;
   email?: string | null | undefined;
 };
-const teacherLabel = (teacher: TeacherOption) => teacher.name ?? teacher.email ?? "Sans nom";
+const teacherLabel = (teacher: TeacherOption) =>
+  `${teacher.first_name ?? ""} ${teacher.last_name ?? ""}`.trim() ||
+  teacher.name ||
+  teacher.email ||
+  "Sans nom";
 
 function ClassSubjectRow({ item, teachers }: { item: ClassSubject; teachers: TeacherOption[] }) {
   const { data: assignments, isLoading } = useAssignments(item.id);

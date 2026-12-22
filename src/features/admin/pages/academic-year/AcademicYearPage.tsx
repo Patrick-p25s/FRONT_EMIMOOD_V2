@@ -1,10 +1,8 @@
-// pages/universities/UniversitiesPage.tsx
-import { useCallback, useState } from "react";
-import { MoreHorizontal, Plus } from "lucide-react";
-import { Logo } from "@/components/emimood/atoms/Logo";
-import { SearchInput, SimpleSelect } from "@/components/emimood/molecules/filters";
+// pages/academic-year/AcademicYearPage.tsx
+import { useState } from "react";
+import { CheckCircle2, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { StatusPill } from "@/components/emimood/atoms/StatusPill";
 import { PageHeader } from "@/components/emimood/molecules/PageHeader";
-import { StatusBadge } from "@/components/emimood/molecules/StatusBadge";
 import { ConfirmDialog } from "@/components/emimood/organisms/dialogs";
 import { DataTable, type Column } from "@/components/emimood/organisms/DataTable";
 import { Button } from "@/components/ui/button";
@@ -21,63 +19,43 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { statutLabel, type Statut } from "@/lib/domain";
 import { fmtDate } from "@/lib/format";
-import type { AcademicYear, University } from "../../api/types";
+import type { AcademicYear } from "../../api/types";
 import { useAdminList } from "../../hooks/useAdminList";
-import { useAdminSearch, useDebouncedQ } from "../../hooks/useAdminSearch";
-import { useUniversityMutations } from "../../hooks/useUniversityMutations";
-import { useNavigate } from "@tanstack/react-router";
-import { keepU } from "../../lib/search";
-import { STATUT_OPTIONS, TRANSITIONS } from "../../lib/statut";
-import { AcademicYearForm } from "./AcademicYearForm";
+import { useAdminSearch } from "../../hooks/useAdminSearch";
 import { useAccademicYearMutations } from "../../hooks/useAccademicYearMutations";
+import { AcademicYearForm } from "./AcademicYearForm";
 
 type FormTarget = { kind: "create" } | { kind: "edit"; year: AcademicYear };
-type StatutChange = {
-  academicYear: AcademicYear;
-  statut: Statut;
-  label: string;
-  destructive: boolean;
-};
+type YearAction = { kind: "setCurrent" | "delete"; year: AcademicYear };
 
 export function AcademicYearPage() {
   const [search, setSearch] = useAdminSearch();
-  const onQ = useCallback((value: string) => setSearch({ q: value }), [setSearch]);
-  const [q, setQ] = useDebouncedQ(search.q, onQ);
-
   const [target, setTarget] = useState<FormTarget | null>(null);
-  const [change, setChange] = useState<StatutChange | null>(null);
+  const [action, setAction] = useState<YearAction | null>(null);
   const { setCurrent, remove } = useAccademicYearMutations();
-  const navigate = useNavigate();
+
   const { data, isLoading, error, refetch } = useAdminList<AcademicYear>(
     "academic-years",
     "/academic-years/",
     {
       page: search.page ?? 1,
       page_size: search.page_size ?? 20,
-      q: search.q,
-      statut: search.statut,
     },
   );
 
   const columns: Column<AcademicYear>[] = [
     {
-      header: "Année",
+      header: "Année académique",
       cell: (year) => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <DropdownMenu>
-            <div className="flex items-center gap-3">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{year.name}</p>
-              </div>
-            </div>
-          </DropdownMenu>
+        <div className="flex items-center gap-2.5">
+          <p className="truncate font-medium">{year.name}</p>
+          {year.is_current && <StatusPill tone="success">En cours</StatusPill>}
         </div>
       ),
     },
-    { header: "Commence le ", cell: (year) => fmtDate(year.start_date) },
-    { header: "Termine le ", cell: (year) => fmtDate(year.end_date) },
+    { header: "Début", cell: (year) => fmtDate(year.start_date) },
+    { header: "Fin", cell: (year) => fmtDate(year.end_date) },
     { header: "Créée le", cell: (year) => fmtDate(year.created_at) },
     {
       header: "Actions",
@@ -93,14 +71,19 @@ export function AcademicYearPage() {
             <DropdownMenuItem onSelect={() => setTarget({ kind: "edit", year })}>
               Modifier
             </DropdownMenuItem>
-            {/* {TRANSITIONS[university.statut].map((transition) => (
-              <DropdownMenuItem
-                key={transition.statut}
-                onSelect={() => setChange({ university, ...transition })}
-              >
-                {transition.label}
+            {!year.is_current && (
+              <DropdownMenuItem onSelect={() => setAction({ kind: "setCurrent", year })}>
+                <CheckCircle2 className="size-4" aria-hidden /> Définir comme année en cours
               </DropdownMenuItem>
-            ))} */}
+            )}
+            {!year.is_current && (
+              <DropdownMenuItem
+                className="text-destructive focus:text-destructive"
+                onSelect={() => setAction({ kind: "delete", year })}
+              >
+                <Trash2 className="size-4" aria-hidden /> Supprimer
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       ),
@@ -110,33 +93,17 @@ export function AcademicYearPage() {
   return (
     <>
       <PageHeader
-        title="Universités"
-        description="Créez et gérez les universités de la plateforme."
+        title="Années académiques"
+        description="Créez les années scolaires et définissez l’année active sur la plateforme."
         actions={
           <Button onClick={() => setTarget({ kind: "create" })}>
-            <Plus className="size-4" aria-hidden /> Nouvelle université
+            <Plus className="size-4" aria-hidden /> Nouvelle année
           </Button>
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="w-full sm:w-72">
-          <SearchInput value={q} onChange={setQ} label="Rechercher une université" />
-        </div>
-        {/* <div className="w-full sm:w-48">
-          <SimpleSelect
-            id="filtre-statut"
-            placeholder="Statut"
-            value={search.statut}
-            onChange={(value) => setSearch({ statut: value })}
-            options={STATUT_OPTIONS}
-            allLabel="Tous les statuts"
-          />
-        </div> */}
-      </div>
-
       <DataTable
-        caption="Liste des universités"
+        caption="Liste des années académiques"
         columns={columns}
         rows={data?.items}
         loading={isLoading}
@@ -144,7 +111,7 @@ export function AcademicYearPage() {
         onRetry={() => void refetch()}
         empty={
           <p className="py-10 text-center text-sm text-muted-foreground">
-            Aucune université ne correspond.
+            Aucune année académique enregistrée.
           </p>
         }
         pagination={
@@ -165,12 +132,14 @@ export function AcademicYearPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {target?.kind === "edit" ? "Modifier l’université" : "Nouvelle université"}
+              {target?.kind === "edit"
+                ? "Modifier l’année académique"
+                : "Nouvelle année académique"}
             </DialogTitle>
             <DialogDescription>
               {target?.kind === "edit"
-                ? "Mettez à jour les informations."
-                : "Renseignez les informations de base."}
+                ? "Mettez à jour le libellé et les dates."
+                : "Renseignez le libellé et la période de l’année."}
             </DialogDescription>
           </DialogHeader>
           {target && (
@@ -184,20 +153,30 @@ export function AcademicYearPage() {
       </Dialog>
 
       <ConfirmDialog
-        open={change !== null}
-        onOpenChange={(open) => !open && setChange(null)}
-        title={change ? `${change.label} « ${change.academicYear.name} » ?` : ""}
-        description="Ce changement s’applique tout de suite à toute l’université."
-        confirmLabel={change?.label ?? "Confirmer"}
-        destructive={change?.destructive === true}
+        open={action !== null}
+        onOpenChange={(open) => !open && setAction(null)}
+        title={
+          action?.kind === "delete"
+            ? `Supprimer « ${action.year.name} » ?`
+            : action
+              ? `Définir « ${action.year.name} » comme année en cours ?`
+              : ""
+        }
+        description={
+          action?.kind === "delete"
+            ? "Cette action est irréversible si aucune classe n’y est rattachée."
+            : "Cette année deviendra la référence active pour toutes les universités."
+        }
+        confirmLabel={action?.kind === "delete" ? "Supprimer" : "Confirmer"}
+        destructive={action?.kind === "delete"}
         onConfirm={async () => {
-          if (!change) return;
-          try {
-            await setCurrent.mutateAsync(change.academicYear.id);
-            setChange(null);
-          } catch {
-            // le message d'erreur est déjà affiché par la mutation ; la boîte reste ouverte
+          if (!action) return;
+          if (action.kind === "delete") {
+            await remove.mutateAsync(action.year.id);
+          } else {
+            await setCurrent.mutateAsync(action.year.id);
           }
+          setAction(null);
         }}
       />
     </>

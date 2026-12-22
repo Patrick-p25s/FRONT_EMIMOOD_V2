@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
   Building2,
   ChevronDown,
+  Flag,
   GraduationCap,
   Home,
   LogOut,
@@ -22,15 +24,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { roleLabels, useAuth } from "@/lib/auth";
+import { api } from "@/lib/api/client";
+import { isDemo, roleLabels, useAuth } from "@/lib/auth";
 import { links } from "@/components/emimood/templates/navLinks";
 import { Avatar } from "@/components/emimood/atoms/Avatar";
 import { ThemeMenu } from "@/components/emimood/molecules/ThemeMenu";
+import { ReportDialog } from "@/components/emimood/organisms/ReportDialog";
 import { Brand } from "../atoms/Brand";
 
 export function Shell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const [reportOpen, setReportOpen] = useState(false);
   const role = user?.role;
   const manage = [
     {
@@ -45,7 +50,12 @@ export function Shell({ children }: { children: ReactNode }) {
       icon: Building2,
       show: role === "super_admin",
     },
-    { to: "/delegue", label: "Espace délégué", icon: ShieldCheck, show: role === "student" },
+    {
+      to: "/delegue",
+      label: "Espace délégué",
+      icon: ShieldCheck,
+      show: role === "student" || role === "moderator" || role === "super_admin",
+    },
   ].filter((m) => m.show) as {
     to: "/enseignant" | "/admin" | "/delegue";
     label: string;
@@ -58,8 +68,34 @@ export function Shell({ children }: { children: ReactNode }) {
     .join("");
   const signOut = () => {
     void logout();
-    navigate({ to: "/connexion", replace: true });
   };
+
+  const unreadMsg = useQuery({
+    queryKey: ["messaging", "unread"],
+    enabled: !!user && !isDemo && user.role !== "super_admin",
+    queryFn: () =>
+      api<{ unread_messages: number; unread_conversations: number }>(
+        "/conversations/unread-count",
+      ),
+    refetchInterval: 30_000,
+  });
+
+  const unreadNotif = useQuery({
+    queryKey: ["notifications", "unread"],
+    enabled: !!user && !isDemo,
+    queryFn: () => api<{ unread_count: number }>("/notifications/unread-count"),
+    refetchInterval: 30_000,
+  });
+
+  const university = useQuery({
+    queryKey: ["university", user?.university_id],
+    enabled: !!user?.university_id && !isDemo,
+    queryFn: () => api<{ id: string; name: string }>(`/universities/${user?.university_id}`),
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const msgCount = unreadMsg.data?.unread_messages ?? 0;
+  const notifCount = unreadNotif.data?.unread_count ?? 0;
   return (
     <>
       <aside className="sidebar">
@@ -69,12 +105,12 @@ export function Shell({ children }: { children: ReactNode }) {
             <GraduationCap size={19} />
           </span>
           <div>
-            <strong className="text-xs">EMIT Fianarantsoa</strong>
+            <strong className="text-xs">{university.data?.name ?? "Mon campus"}</strong>
             <p className="small">Notre communauté</p>
           </div>
           <ChevronDown size={13} />
         </div>
-        <div className="overflow-y-scroll">
+        <div className="overflow-y-auto">
           <p className="nav-label">Mon espace</p>
           <nav>
             {links.slice(0, 7).map((item) => (
@@ -87,7 +123,6 @@ export function Shell({ children }: { children: ReactNode }) {
               >
                 <item.icon />
                 {item.label}
-                {item.to === "/evaluations" && <span className="nav-badge">2</span>}
               </Link>
             ))}
           </nav>
@@ -102,7 +137,9 @@ export function Shell({ children }: { children: ReactNode }) {
               >
                 <item.icon />
                 {item.label}
-                {item.to === "/messages" && <span className="nav-badge">3</span>}
+                {item.to === "/messages" && msgCount > 0 && (
+                  <span className="nav-badge">{msgCount}</span>
+                )}
               </Link>
             ))}
           </nav>
@@ -122,6 +159,14 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
         </div>
         <div className="sidebar-bottom">
+          <button
+            type="button"
+            onClick={() => setReportOpen(true)}
+            className="nav-item w-full border-0 bg-transparent text-left cursor-pointer"
+          >
+            <Flag />
+            Signaler un problème
+          </button>
           <Link to="/parametres" activeProps={{ className: "active" }} className="nav-item">
             <Settings />
             Paramètres
@@ -159,7 +204,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
             <Link className="icon-link" to="/notifications" aria-label="Notifications">
               <Bell size={19} />
-              <span className="notification-dot" />
+              {notifCount > 0 && <span className="notification-dot" />}
             </Link>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -200,6 +245,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         {children}
       </main>
+      <ReportDialog open={reportOpen} onOpenChange={setReportOpen} />
       <nav className="mobile-nav">
         {[
           links[0],

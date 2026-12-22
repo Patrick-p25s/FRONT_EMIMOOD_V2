@@ -17,6 +17,8 @@ export function useInvitationCodes(universityId: string, activeOnly: boolean) {
       readItems<InvitationCode>(
         await api<unknown>("/invitation-codes/", {
           query: {
+            ...(universityId ? { university_id: universityId } : {}),
+            ...(activeOnly ? { active_only: "true" } : {}),
             skip: "0",
             limit: "100",
           },

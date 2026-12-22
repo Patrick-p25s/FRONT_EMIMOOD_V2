@@ -62,6 +62,7 @@ export function DocumentForm({ chapterId, document: existing, onDone }: Document
           return;
         }
         const form = new FormData();
+        form.append("source", "chapter");
         form.append("chapter_id", chapterId);
         form.append("title", values.title);
         if (values.description) form.append("description", values.description);

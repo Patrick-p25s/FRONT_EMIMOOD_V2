@@ -18,6 +18,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
+import { downloadFile } from "@/lib/api/download";
+import { errorMessage } from "@/lib/errors";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Chapter, ChapterDocument, CourseResource, ResourceType } from "../../api/types";
 import { capabilities } from "../../capabilities"; // NOUVEAU
@@ -194,14 +197,17 @@ export function ChapterCard({
             className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm"
           >
             <FileText className="size-4 shrink-0 text-primary" aria-hidden />
-            <a
-              href={doc.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-w-0 flex-1 truncate font-medium no-underline hover:underline"
+            <button
+              type="button"
+              onClick={() => {
+                void downloadFile(`/documents/${doc.id}/download`, doc.file_name ?? doc.title).catch(
+                  (error) => toast.error(errorMessage(error)),
+                );
+              }}
+              className="min-w-0 flex-1 truncate text-left font-medium hover:underline"
             >
               {doc.title}
-            </a>
+            </button>
             <span className="hidden text-xs text-muted-foreground sm:inline">
               {doc.file_name} {formatSize(doc.file_size) && `· ${formatSize(doc.file_size)}`}
             </span>

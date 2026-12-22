@@ -25,7 +25,7 @@ export const resourceSchema = z.object({
 
 // NOUVEAU : règles du formulaire de document téléversé
 export const documentSchema = z.object({
-  title: z.string().trim().min(1, "Obligatoire").max(200, "200 caractères maximum"),
+  title: z.string().trim().min(2, "Au moins 2 caractères").max(200, "200 caractères maximum"),
   description: z.string().trim().max(5000, "5000 caractères maximum"),
 });
 

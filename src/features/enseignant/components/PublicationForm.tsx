@@ -65,6 +65,7 @@ export function PublicationForm({ classes, subjects, publication, onDone }: Publ
 
   const type = watch("publication_type");
   const visibility = watch("visibility");
+  const activeFile = type === "resource" ? file : null;
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -157,7 +158,12 @@ export function PublicationForm({ classes, subjects, publication, onDone }: Publ
         </Field>
       )}
 
-      <Field id="pub-title" label="Titre" error={errors.title?.message} hint="Facultatif.">
+      <Field
+        id="pub-title"
+        label="Titre"
+        error={errors.title?.message}
+        hint={type === "resource" ? "Obligatoire pour une ressource (2 caractères min.)." : "Facultatif."}
+      >
         <Input
           id="pub-title"
           autoComplete="off"
@@ -196,7 +202,7 @@ export function PublicationForm({ classes, subjects, publication, onDone }: Publ
         </div>
       )}
 
-      {!editing && (
+      {!editing && type === "resource" && (
         <>
           <Field
             id="pub-link"
@@ -205,7 +211,7 @@ export function PublicationForm({ classes, subjects, publication, onDone }: Publ
             hint="Facultatif : page, vidéo, document en ligne…"
           >
             <Input
-              disabled={!!file}
+              disabled={!!activeFile}
               id="pub-link"
               inputMode="url"
               placeholder="https://"
@@ -213,7 +219,7 @@ export function PublicationForm({ classes, subjects, publication, onDone }: Publ
               {...register("link_url")}
             />
           </Field>
-          {type === "resource" && subjects.length > 0 && (
+          {subjects.length > 0 && (
             <Field
               id="pub-subject"
               label="Matière"
@@ -230,32 +236,29 @@ export function PublicationForm({ classes, subjects, publication, onDone }: Publ
               </select>
             </Field>
           )}
-        </>
-      )}
-
-      {type === "resource" && (
-        <Field
-          id="pub-file"
-          label="Fichier"
-          hint={`Facultatif, à la place du lien. ${MAX_FILE_MB} Mo maximum.`}
-          error={fileError ?? undefined}
-        >
-          <Input
+          <Field
             id="pub-file"
-            type="file"
-            onChange={(event) => {
-              const picked = event.target.files?.[0] ?? null;
-              if (picked && picked.size > MAX_FILE_BYTES) {
-                event.target.value = "";
-                setFile(null);
-                setFileError(`Fichier trop lourd (${MAX_FILE_MB} Mo maximum)`);
-                return;
-              }
-              setFileError(null);
-              setFile(picked);
-            }}
-          />
-        </Field>
+            label="Fichier"
+            hint={`Facultatif, à la place du lien. ${MAX_FILE_MB} Mo maximum.`}
+            error={fileError ?? undefined}
+          >
+            <Input
+              id="pub-file"
+              type="file"
+              onChange={(event) => {
+                const picked = event.target.files?.[0] ?? null;
+                if (picked && picked.size > MAX_FILE_BYTES) {
+                  event.target.value = "";
+                  setFile(null);
+                  setFileError(`Fichier trop lourd (${MAX_FILE_MB} Mo maximum)`);
+                  return;
+                }
+                setFileError(null);
+                setFile(picked);
+              }}
+            />
+          </Field>
+        </>
       )}
 
       <div className="flex justify-end gap-2">

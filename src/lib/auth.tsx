@@ -40,11 +40,21 @@ export const roleHome: Record<Role, "/accueil" | "/enseignant" | "/admin"> = {
 };
 export const isDemo = !API_URL;
 
+export type RegisterInput = {
+  first_name: string;
+  last_name: string;
+  phone_number?: string;
+  email: string;
+  password: string;
+  invitation_code: string;
+};
+
 type Ctx = {
   user: SessionUser | null;
   ready: boolean;
   connectionLost: boolean;
   login: (email: string, password: string, demoRole: Role) => Promise<SessionUser>;
+  register: (input: RegisterInput) => Promise<SessionUser>;
   logout: () => Promise<void>;
   changePassword: (current: string, next: string) => Promise<void>;
 };
@@ -104,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", onVisible);
 
     (async () => {
-      if (isDemo || !tokenStore.getRefresh()) return setReady(true);
+      if (isDemo || !tokenStore.hasSessionHint()) return setReady(true);
       const ok = await refreshTokens(null);
       if (ok) {
         try {
@@ -136,16 +146,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return u;
     }
     try {
-      const t = await api<{ accessToken: string; refreshToken: string }>("/auth/login", {
+      const t = await api<{ accessToken: string }>("/auth/login", {
         method: "POST",
         body: { email, password },
         auth: false,
       });
-      tokenStore.setRefresh(t.refreshToken);
+      tokenStore.markSession(true);
       tokenStore.setAccess(t.accessToken);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 429) throw e;
-      if (e instanceof ApiError && e.status === 0) throw e;
+      if (e instanceof ApiError && (e.status === 429 || e.status === 0)) throw e;
       throw new Error("Email ou mot de passe incorrect");
     }
     const u = toUser(await api<MeResponse>("/users/me"));
@@ -153,23 +162,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return u;
   }
 
+  async function register(input: RegisterInput) {
+    if (isDemo) {
+      const u: SessionUser = {
+        id: "demo",
+        name: `${input.first_name} ${input.last_name}`.trim(),
+        email: input.email,
+        role: "student",
+        statut: "active",
+        university_id: null,
+      };
+      setUser(u);
+      return u;
+    }
+    const t = await api<{ accessToken: string }>("/auth/register", {
+      method: "POST",
+      body: input,
+      auth: false,
+    });
+    tokenStore.markSession(true);
+    tokenStore.setAccess(t.accessToken);
+    const u = toUser(await api<MeResponse>("/users/me"));
+    setUser(u);
+    return u;
+  }
+
   async function logout() {
-    const rt = tokenStore.getRefresh();
-    if (rt && !isDemo) {
-      await api("/auth/logout", { method: "POST", body: { refreshToken: rt }, auth: false }).catch(() => undefined);
+    if (!isDemo) {
+      await api("/auth/logout", { method: "POST", auth: false }).catch(() => undefined);
     }
     endSession({ kind: "logout" });
     setUser(null);
   }
 
   async function changePassword(current: string, next: string) {
-    await api("/auth/change-password", { method: "POST", body: { current_password: current, new_password: next } });
+    await api("/users/me/change-password", {
+      method: "POST",
+      body: { current_password: current, new_password: next },
+    });
     toast.success("Mot de passe modifié. Reconnectez-vous sur tous vos appareils.");
     endSession({ kind: "logout" });
   }
 
   return (
-    <AuthContext.Provider value={{ user, ready, connectionLost, login, logout, changePassword }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, ready, connectionLost, login, register, logout, changePassword }}>{children}</AuthContext.Provider>
   );
 }
 
@@ -183,7 +219,7 @@ export function useAuth() {
 export const spaceAccess: Record<string, Role[]> = {
   "/enseignant": ["teacher"],
   "/admin": ["super_admin"],
-  "/delegue": ["student"],
+  "/delegue": ["moderator", "super_admin", "student"],
 };
 export function canAccess(role: Role | undefined, path: string) {
   const key = Object.keys(spaceAccess).find((p) => path === p || path.startsWith(`${p}/`));

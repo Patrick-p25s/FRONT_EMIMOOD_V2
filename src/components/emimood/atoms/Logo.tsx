@@ -1,9 +1,12 @@
 // src/components/emimood/atoms/Logo.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { initials } from "@/lib/format";
 
 export function Logo({ url, name }: { url: string | null | undefined; name: string }) {
   const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [url]);
   if (url && url.startsWith("https://") && !failed) {
     return (
       <img

@@ -161,7 +161,7 @@ export function ConsoleLayout<TTo extends string>({
         )}
         {warning && (
           <div
-            role="alertdialog"
+            role="alert"
             aria-live="assertive"
             className="flex flex-wrap items-center gap-3 border-b bg-muted px-4 py-2 text-sm"
           >

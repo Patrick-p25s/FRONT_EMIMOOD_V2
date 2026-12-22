@@ -55,11 +55,56 @@ export const useLikeMutation = () =>
     onError: (error) => toast.error(errorMessage(error)),
   });
 
+export const useSaveMutation = () =>
+  useMutation({
+    mutationFn: (v: { id: string; saved: boolean }) =>
+      v.saved ? publicationsApi.unsave(v.id) : publicationsApi.save(v.id),
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+
+export const useSignalMutation = () =>
+  useMutation({
+    mutationFn: (v: { id: string; signaled: boolean }) =>
+      v.signaled ? publicationsApi.unsignal(v.id) : publicationsApi.signal(v.id),
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+
 export function useAddComment(publicationId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (content: string) => publicationsApi.addComment(publicationId, content),
+    mutationFn: (v: { content: string; parentId?: string | null }) =>
+      publicationsApi.addComment(publicationId, v.content, v.parentId),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: pubKeys.comments(publicationId) }),
+        client.invalidateQueries({ queryKey: pubKeys.all }),
+      ]);
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+export function useUpdateComment(publicationId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { commentId: string; content: string }) =>
+      publicationsApi.updateComment(v.commentId, v.content),
     onSuccess: () => client.invalidateQueries({ queryKey: pubKeys.comments(publicationId) }),
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+export function useDeleteComment(publicationId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (commentId: string) => publicationsApi.deleteComment(commentId),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: pubKeys.comments(publicationId) }),
+        client.invalidateQueries({ queryKey: pubKeys.all }),
+      ]);
+      toast.success("Commentaire supprimé");
+    },
     onError: (error) => toast.error(errorMessage(error)),
   });
 }

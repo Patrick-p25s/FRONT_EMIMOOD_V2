@@ -10,8 +10,12 @@ const ThemeContext = createContext<{ theme: Theme; setTheme: (theme: Theme) => v
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("system");
   useEffect(() => {
-    const saved = localStorage.getItem("emimood-theme");
-    if (saved === "light" || saved === "dark" || saved === "system") setTheme(saved);
+    try {
+      const saved = localStorage.getItem("emimood-theme");
+      if (saved === "light" || saved === "dark" || saved === "system") setTheme(saved);
+    } catch {
+      /* stockage indisponible */
+    }
   }, []);
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -26,7 +30,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
   const change = (value: Theme) => {
     setTheme(value);
-    localStorage.setItem("emimood-theme", value);
+    try {
+      localStorage.setItem("emimood-theme", value);
+    } catch {
+      /* stockage indisponible */
+    }
   };
   return (
     <ThemeContext.Provider value={{ theme, setTheme: change }}>{children}</ThemeContext.Provider>

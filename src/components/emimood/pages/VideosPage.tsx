@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Link2, PlayCircle, Search } from "lucide-react";
+import { Link2, PlayCircle, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Heading } from "@/components/emimood/molecules/Heading";
@@ -63,8 +63,20 @@ export function VideosPage() {
               allowFullScreen
             />
           </div>
-          <h2 className="mt-3">{decode(playing.title)}</h2>
-          <p className="small">{playing.channel}</p>
+          <div className="mt-3 flex items-start justify-between gap-3">
+            <div>
+              <h2>{decode(playing.title)}</h2>
+              {playing.channel && <p className="small">{playing.channel}</p>}
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Fermer le lecteur vidéo"
+              onClick={() => setPlaying(null)}
+            >
+              <X className="size-4" aria-hidden />
+            </Button>
+          </div>
         </div>
       )}
       {error === "missing_key" && (

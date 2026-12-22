@@ -14,6 +14,7 @@ import { OverviewTab } from "./OverViewTab";
 import { TeachersTab } from "./TeachersTab";
 import { CodesTab } from "./CodesTab";
 import { ClassesTab } from "./ClassesTab";
+import { UsersTable } from "../users/AdminUsersPage";
 
 const TABS = [
   { value: "overview", label: "Aperçu" },
@@ -65,34 +66,28 @@ export function UniversityDetailPage({ universityId }: Props) {
       )}
 
       <Tabs value={tab} onValueChange={(value) => setSearch({ tab: value }, false)}>
-        <TabsList>
+        <TabsList className="flex w-full max-w-full justify-start overflow-x-auto sm:w-fit">
           {TABS.map((item) => (
             <TabsTrigger key={item.value} value={item.value}>
               {item.label}
             </TabsTrigger>
           ))}
         </TabsList>
-        {TABS.map((item) => (
-          <TabsContent key={item.value} value={item.value} className="mt-6">
-            <TabsContent value="overview" className="mt-6">
-              {university && <OverviewTab university={university} />}
-            </TabsContent>
-            <TabsContent value="teachers" className="mt-6">
-              <TeachersTab universityId={universityId} />
-            </TabsContent>
-            <TabsContent value="codes" className="mt-6">
-              <CodesTab universityId={universityId} />
-            </TabsContent>
-            <TabsContent value="classes" className="mt-6">
-              <ClassesTab universityId={universityId} />
-            </TabsContent>
-            <TabsContent value="users" className="mt-6">
-              <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-                En construction.
-              </p>
-            </TabsContent>
-          </TabsContent>
-        ))}
+        <TabsContent value="overview" className="mt-6">
+          {university && <OverviewTab university={university} />}
+        </TabsContent>
+        <TabsContent value="teachers" className="mt-6">
+          <TeachersTab universityId={universityId} />
+        </TabsContent>
+        <TabsContent value="codes" className="mt-6">
+          <CodesTab universityId={universityId} />
+        </TabsContent>
+        <TabsContent value="classes" className="mt-6">
+          <ClassesTab universityId={universityId} />
+        </TabsContent>
+        <TabsContent value="users" className="mt-6">
+          <UsersTable universityId={universityId} />
+        </TabsContent>
       </Tabs>
     </>
   );

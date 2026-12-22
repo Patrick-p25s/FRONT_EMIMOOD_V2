@@ -6,7 +6,8 @@ export type Resource =
   | "invitation-codes"
   | "subjects"
   | "class-subjects"
-  | "teacher-assignments";
+  | "teacher-assignments"
+  | "reports";
 
 export const adminKeys = {
   all: ["admin"] as const,

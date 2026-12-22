@@ -1,7 +1,6 @@
-// Seul module qui lit/écrit les jetons.
-// accessToken : en mémoire uniquement. refreshToken : localStorage (l'API le renvoie dans le corps).
-// TODO : migrer le refresh token vers un cookie httpOnly quand l'API le permettra.
-export const RT_KEY = "app.rt";
+// Seul module qui lit/écrit l'access token en mémoire.
+// Le refresh token est géré exclusivement via cookie HttpOnly côté serveur.
+export const SESSION_KEY = "emimood.session";
 
 let accessToken: string | null = null;
 
@@ -10,16 +9,17 @@ export const tokenStore = {
   setAccess: (t: string | null) => {
     accessToken = t;
   },
-  getRefresh: (): string | null => {
+  hasSessionHint: (): boolean => {
     try {
-      return localStorage.getItem(RT_KEY);
+      return localStorage.getItem(SESSION_KEY) === "1";
     } catch {
-      return null;
+      return false;
     }
   },
-  setRefresh: (t: string) => {
+  markSession: (active: boolean) => {
     try {
-      localStorage.setItem(RT_KEY, t);
+      if (active) localStorage.setItem(SESSION_KEY, "1");
+      else localStorage.removeItem(SESSION_KEY);
     } catch {
       /* stockage indisponible */
     }
@@ -27,7 +27,8 @@ export const tokenStore = {
   clear: () => {
     accessToken = null;
     try {
-      localStorage.removeItem(RT_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem("app.rt"); // nettoyage ancien format
     } catch {
       /* ignore */
     }

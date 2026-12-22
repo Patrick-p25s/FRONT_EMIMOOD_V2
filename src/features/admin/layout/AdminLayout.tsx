@@ -1,7 +1,7 @@
 // src/features/admin/layout/AdminLayout.tsx
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Building2, CalendarRange, LayoutDashboard, School, Users } from "lucide-react";
+import { BookOpen, Building2, CalendarRange, Flag, LayoutDashboard, School, Users } from "lucide-react";
 import { Brand } from "@/components/emimood/atoms/Brand";
 import { SimpleSelect } from "@/components/emimood/molecules/filters";
 import { ConsoleLayout, type NavGroup } from "@/components/emimood/templates/ConsoleLayout";
@@ -13,7 +13,8 @@ type AdminTo =
   | "/admin/academic-years"
   | "/admin/classes"
   | "/admin/users"
-  | "/admin/subjects";
+  | "/admin/subjects"
+  | "/admin/reports";
 
 const NAV: NavGroup<AdminTo>[] = [
   {
@@ -30,6 +31,7 @@ const NAV: NavGroup<AdminTo>[] = [
   },
   { group: "Personnes", items: [{ to: "/admin/users", label: "Utilisateurs", icon: Users }] },
   { group: "Pédagogie", items: [{ to: "/admin/subjects", label: "Matières", icon: BookOpen }] },
+  { group: "Modération", items: [{ to: "/admin/reports", label: "Signalements", icon: Flag }] },
 ];
 
 export function AdminLayout({ children }: { children: ReactNode }) {

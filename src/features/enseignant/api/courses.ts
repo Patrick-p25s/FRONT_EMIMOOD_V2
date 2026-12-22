@@ -74,8 +74,8 @@ export const resourcesApi = {
 export const documentsApi = {
   list: async (chapterId: string) =>
     readItems<ChapterDocument>(await api<unknown>(`/chapters/${chapterId}/documents`)),
-  upload: (form: FormData) => postForm<ChapterDocument>("/chapter-documents/create", form),
+  upload: (form: FormData) => postForm<ChapterDocument>("/documents", form),
   update: (id: string, input: { title?: string; description?: string | null }) =>
-    patch<ChapterDocument>(`/chapter-documents/${id}`, input),
-  remove: (id: string) => del(`/chapter-documents/${id}`),
+    patch<ChapterDocument>(`/documents/${id}`, input),
+  remove: (id: string) => del(`/documents/${id}`),
 };

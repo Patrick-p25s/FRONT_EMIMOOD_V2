@@ -7,8 +7,6 @@ export const accademicYearSchema = z
     start_date: z.string().trim(),
 
     end_date: z.string().trim(),
-
-    is_current: z.boolean().default(false),
   })
   .refine((data) => data.end_date > data.start_date, {
     message: "La date de fin doit être postérieure à la date de début",

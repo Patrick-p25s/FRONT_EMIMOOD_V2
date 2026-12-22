@@ -1,5 +1,5 @@
 // src/components/emimood/organisms/DataTable.tsx
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ErrorState } from "@/components/emimood/molecules/states";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,7 @@ export function DataTable<T extends { id: string }>({
   pagination,
   caption,
 }: DataTableProps<T>) {
+  const pageSizeId = useId();
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
   if (!loading && rows && rows.length === 0) return <>{empty}</>;
   return (
@@ -83,7 +84,13 @@ export function DataTable<T extends { id: string }>({
                     key={r.id}
                     className={onRowClick ? "cursor-pointer" : undefined}
                     onClick={onRowClick ? () => onRowClick(r) : undefined}
-                    onKeyDown={onRowClick ? (e) => e.key === "Enter" && onRowClick(r) : undefined}
+                    onKeyDown={
+                      onRowClick
+                        ? (e) => {
+                            if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(r);
+                          }
+                        : undefined
+                    }
                     tabIndex={onRowClick ? 0 : undefined}
                   >
                     {columns.map((c) => (
@@ -103,11 +110,11 @@ export function DataTable<T extends { id: string }>({
             {Math.max(pagination.pages, 1)}
           </span>
           <div className="flex items-center gap-2">
-            <label className="sr-only" htmlFor="page-size">
+            <label className="sr-only" htmlFor={pageSizeId}>
               Taille de page
             </label>
             <select
-              id="page-size"
+              id={pageSizeId}
               className="h-8 rounded-md border bg-background px-2 text-foreground"
               value={pagination.pageSize}
               onChange={(e) => pagination.onPageSize(Number(e.target.value))}

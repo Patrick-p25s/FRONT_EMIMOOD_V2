@@ -199,7 +199,11 @@ export type Publication = {
   document: PublicationDocument | null;
   likes_count: number;
   comments_count: number;
+  saves_count: number;
+  signals_count: number;
   liked_by_me: boolean;
+  saved_by_me: boolean;
+  signaled_by_me: boolean;
   is_mine: boolean;
 };
 export type PublicationComment = {
@@ -212,3 +216,5 @@ export type PublicationComment = {
   is_mine: boolean;
 };
 export type LikeResult = { liked: boolean; likes_count: number };
+export type SaveResult = { saved: boolean; saves_count: number };
+export type SignalResult = { signaled: boolean; signals_count: number };

@@ -59,16 +59,12 @@ export function UniversitiesPage() {
     {
       header: "Université",
       cell: (university) => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <DropdownMenu>
-            <div className="flex items-center gap-3">
-              <Logo url={university.logo_url} name={university.name} />
-              <div className="min-w-0">
-                <p className="truncate font-medium">{university.name}</p>
-                <p className="text-xs text-muted-foreground">{university.code}</p>
-              </div>
-            </div>
-          </DropdownMenu>
+        <div className="flex items-center gap-3">
+          <Logo url={university.logo_url} name={university.name} />
+          <div className="min-w-0">
+            <p className="truncate font-medium">{university.name}</p>
+            <p className="text-xs text-muted-foreground">{university.code}</p>
+          </div>
         </div>
       ),
     },

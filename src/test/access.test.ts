@@ -17,6 +17,12 @@ describe("accès par rôle", () => {
     expect(canAccess("student", "/publications")).toBe(true);
     expect(canAccess("teacher", "/messages")).toBe(true);
   });
+  it("le modérateur, l’étudiant délégué et le super admin accèdent à /delegue", () => {
+    expect(canAccess("moderator", "/delegue")).toBe(true);
+    expect(canAccess("super_admin", "/delegue")).toBe(true);
+    expect(canAccess("student", "/delegue")).toBe(true);
+    expect(canAccess("teacher", "/delegue")).toBe(false);
+  });
 });
 
 describe("redirection après connexion", () => {
